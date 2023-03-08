@@ -16,7 +16,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
 
 
-# ── 1. Load Iris dataset ──────────────────────────────────────────────
+# -- 1. Load Iris dataset ----------------------------------------------
 # Iris has 150 samples, 4 features, 3 classes (setosa, versicolor, virginica)
 iris = load_iris()
 X = iris.data      # shape: (150, 4)
@@ -28,14 +28,14 @@ print("Class names:", iris.target_names)
 print("Class distribution:", np.bincount(y))
 
 
-# ── 2. Train / Test split ─────────────────────────────────────────────
+# -- 2. Train / Test split ---------------------------------------------
 X_train, X_test, y_train, y_test = train_test_split(
     X, y, test_size=0.3, random_state=42, stratify=y
 )
 print(f"\nTrain size: {len(X_train)}, Test size: {len(X_test)}")
 
 
-# ── 3. Feature Scaling (Standardization) ──────────────────────────────
+# -- 3. Feature Scaling (Standardization) ------------------------------
 # KNN is distance-based — features with larger scales dominate distances.
 # We standardize: z = (x - mean) / std, using ONLY training statistics.
 mean = X_train.mean(axis=0)
@@ -45,7 +45,7 @@ X_train_scaled = (X_train - mean) / std
 X_test_scaled  = (X_test  - mean) / std
 
 
-# ── 4. KNN Classifier from Scratch ────────────────────────────────────
+# -- 4. KNN Classifier from Scratch ------------------------------------
 def euclidean_distance(a, b):
     """Compute Euclidean distance between two points."""
     return np.sqrt(np.sum((a - b) ** 2))
@@ -73,25 +73,25 @@ def knn_predict_batch(X_train, y_train, X_test, k=3):
     return np.array([knn_predict(X_train, y_train, x, k) for x in X_test])
 
 
-# ── 5. Make predictions ───────────────────────────────────────────────
+# -- 5. Make predictions -----------------------------------------------
 k = 5
 y_pred = knn_predict_batch(X_train_scaled, y_train, X_test_scaled, k=k)
 
 accuracy = accuracy_score(y_test, y_pred)
-print(f"\n── KNN from scratch (k={k}) ──")
+print(f"\n-- KNN from scratch (k={k}) --")
 print(f"Accuracy: {accuracy:.4f} ({accuracy * 100:.2f}%)")
 
 
-# ── 6. Experiment with different k values ─────────────────────────────
-print("\n── Effect of k on accuracy ──")
+# -- 6. Experiment with different k values -----------------------------
+print("\n-- Effect of k on accuracy --")
 for k in [1, 3, 5, 7, 9, 15]:
     y_pred = knn_predict_batch(X_train_scaled, y_train, X_test_scaled, k=k)
     acc = accuracy_score(y_test, y_pred)
     print(f"  k={k:2d}  Accuracy={acc:.4f}")
 
 
-# ── 7. Manual prediction example ──────────────────────────────────────
-print("\n── Example prediction ──")
+# -- 7. Manual prediction example --------------------------------------
+print("\n-- Example prediction --")
 sample = X_test_scaled[0]
 true_label = y_test[0]
 pred_label = knn_predict(X_train_scaled, y_train, sample, k=5)
