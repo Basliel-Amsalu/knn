@@ -47,11 +47,16 @@ X_test_scaled  = (X_test  - mean) / std
 
 # -- 4. KNN Classifier from Scratch ------------------------------------
 def euclidean_distance(a, b):
-    """Compute Euclidean distance between two points."""
+    """L2 distance: straight-line between points."""
     return np.sqrt(np.sum((a - b) ** 2))
 
 
-def knn_predict(X_train, y_train, x_test, k=3):
+def manhattan_distance(a, b):
+    """L1 distance: sum of absolute differences (city-block)."""
+    return np.sum(np.abs(a - b))
+
+
+def knn_predict(X_train, y_train, x_test, k=3, distance_fn=euclidean_distance):
     """
     Predict the class for a single test sample x_test.
 
@@ -61,16 +66,16 @@ def knn_predict(X_train, y_train, x_test, k=3):
       3. Get the labels of those k neighbors.
       4. Return the most common label (majority vote).
     """
-    distances = [euclidean_distance(x_train, x_test) for x_train in X_train]
+    distances = [distance_fn(x_train, x_test) for x_train in X_train]
     k_indices = np.argsort(distances)[:k]
     k_labels = y_train[k_indices]
     unique, counts = np.unique(k_labels, return_counts=True)
     return unique[np.argmax(counts)]
 
 
-def knn_predict_batch(X_train, y_train, X_test, k=3):
+def knn_predict_batch(X_train, y_train, X_test, k=3, distance_fn=euclidean_distance):
     """Predict classes for all test samples."""
-    return np.array([knn_predict(X_train, y_train, x, k) for x in X_test])
+    return np.array([knn_predict(X_train, y_train, x, k, distance_fn) for x in X_test])
 
 
 # -- 5. Make predictions -----------------------------------------------
@@ -100,3 +105,11 @@ print(f"True class: {iris.target_names[true_label]} "
 print(f"Predicted:  {iris.target_names[pred_label]} "
       f"({pred_label})")
 print(f"Correct: {true_label == pred_label}")
+
+
+# -- 8. Compare distance metrics ---------------------------------------
+print("\n-- Compare distance metrics (k=5) --")
+for name, fn in [("euclidean", euclidean_distance), ("manhattan", manhattan_distance)]:
+    y_pred = knn_predict_batch(X_train_scaled, y_train, X_test_scaled, k=5, distance_fn=fn)
+    acc = accuracy_score(y_test, y_pred)
+    print(f"  {name:10s}  Accuracy={acc:.4f}")
